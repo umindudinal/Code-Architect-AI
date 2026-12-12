@@ -1,9 +1,5 @@
 import { Octokit } from "octokit";
 
-const octokit = new Octokit({
-  auth: process.env.GITHUB_TOKEN || undefined,
-});
-
 // 1. GitHub URL එකෙන් owner සහ repo name වෙන් කරගැනීම
 export function parseGitHubUrl(url: string): { owner: string; repo: string } | null {
   try {
@@ -49,12 +45,17 @@ export interface FetchedFile {
   content: string;
 }
 
-// 3. Repository file tree සහ key files content fetch කිරීම
-export async function fetchRepoCodebase(repoUrl: string) {
+// 3. Repository file tree සහ key files content fetch කිරීම (Private repos සඳහා userAccessToken සමඟ)
+export async function fetchRepoCodebase(repoUrl: string, userAccessToken?: string) {
   const parsed = parseGitHubUrl(repoUrl);
   if (!parsed) {
     throw new Error("Invalid GitHub repository URL.");
   }
+
+  // User login වී ඇත්නම් එයාගේ OAuth token එකත්, නැත්නම් server GITHUB_TOKEN එකත් පාවිච්චි කරයි
+  const octokit = new Octokit({
+    auth: userAccessToken || process.env.GITHUB_TOKEN || undefined,
+  });
 
   const { owner, repo } = parsed;
 
@@ -79,7 +80,20 @@ export async function fetchRepoCodebase(repoUrl: string) {
 
   // Architecture සඳහා වැදගත් files වලට priority ලබා දීම (config, routes, models, controllers, main pages)
   const prioritizedPaths = relevantPaths.sort((a, b) => {
-    const priorityKeywords = ["package.json", "schema", "model", "route", "api", "controller", "service", "auth", "server", "app", "index", "main"];
+    const priorityKeywords = [
+      "package.json",
+      "schema",
+      "model",
+      "route",
+      "api",
+      "controller",
+      "service",
+      "auth",
+      "server",
+      "app",
+      "index",
+      "main",
+    ];
     const aScore = priorityKeywords.some((k) => a.toLowerCase().includes(k)) ? 1 : 0;
     const bScore = priorityKeywords.some((k) => b.toLowerCase().includes(k)) ? 1 : 0;
     return bScore - aScore;

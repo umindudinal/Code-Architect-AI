@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchRepoCodebase } from "@/lib/github";
 import { analyzeCodebaseWithGemini } from "@/lib/gemini";
+import { auth } from "@/auth";
 
 export async function POST(req: NextRequest) {
   try {
@@ -21,15 +22,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Logged-in user ගේ GitHub access token එක ලබා ගැනීම (තිබේ නම්)
+    const session = await auth();
+    const userAccessToken = (session as { accessToken?: string } | null)?.accessToken;
+
     // 1. GitHub repository එකෙන් file tree සහ source files fetch කිරීම
     let repoData;
     try {
-      repoData = await fetchRepoCodebase(repoUrl);
+      repoData = await fetchRepoCodebase(repoUrl, userAccessToken);
     } catch (ghError: unknown) {
       const err = ghError as { status?: number; message?: string };
       if (err.status === 404) {
         return NextResponse.json(
-          { error: "GitHub Repository එක හමු නොවීය. URL එක නිවැරදිද සහ repo එක Public දැයි පරීක්ෂා කරන්න." },
+          { error: "GitHub Repository එක හමු නොවීය. Private repo එකක් නම් කරුණාකර GitHub හරහා Sign in වන්න." },
           { status: 404 }
         );
       }
@@ -43,15 +48,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 2. Fetch කරගත් codebase එක Gemini වෙත යවා analysis එක ලබා ගැනීම
     const analysisResult = await analyzeCodebaseWithGemini(repoData);
-
-    // 3. Frontend එකට සම්පූර්ණ JSON result එක යැවීම
     return NextResponse.json(analysisResult, { status: 200 });
 
   } catch (error: unknown) {
     console.error("Analysis API Error:", error);
-
     const err = error as { status?: number; message?: string };
 
     if (err.status === 429) {
