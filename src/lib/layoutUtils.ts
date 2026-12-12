@@ -8,7 +8,8 @@ const NODE_HEIGHT = 95;
 export function getLayoutedElements(
   archNodes: ArchNode[],
   archEdges: ArchEdge[],
-  direction: "TB" | "LR" = "TB"
+  direction: "TB" | "LR" = "TB",
+  theme: "light" | "dark" = "light"
 ): { nodes: Node[]; edges: Edge[] } {
   const dagreGraph = new dagre.graphlib.Graph();
   dagreGraph.setDefaultEdgeLabel(() => ({}));
@@ -25,6 +26,7 @@ export function getLayoutedElements(
   dagre.layout(dagreGraph);
 
   const isHorizontal = direction === "LR";
+  const isDark = theme === "dark";
 
   const nodes: Node[] = archNodes.map((node) => {
     const nodeWithPosition = dagreGraph.node(node.id);
@@ -47,14 +49,17 @@ export function getLayoutedElements(
     target: edge.target,
     label: edge.label,
     animated: true,
-    style: { stroke: "#52525b", strokeWidth: 1.5 },
+    style: { stroke: isDark ? "#52525b" : "#a1a1aa", strokeWidth: 1.5 },
     labelStyle: {
-      fill: "#d4d4d8",
+      fill: isDark ? "#d4d4d8" : "#27272a",
       fontSize: 10,
       fontWeight: 500,
       fontFamily: "var(--font-geist-mono), monospace",
     },
-    labelBgStyle: { fill: "#18181b", fillOpacity: 0.95 },
+    labelBgStyle: {
+      fill: isDark ? "#18181b" : "#ffffff",
+      fillOpacity: 0.95,
+    },
     labelBgPadding: [6, 3] as [number, number],
     labelBgBorderRadius: 4,
   }));

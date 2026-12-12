@@ -70,14 +70,14 @@ export default function InterviewPrep({ questions }: InterviewPrepProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-[#111113] px-4 py-3 text-xs text-zinc-400">
+      <div className="flex items-center justify-between rounded-lg border border-zinc-200 bg-white px-4 py-3 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-400">
         <span>
-          <strong className="font-medium text-zinc-200">
+          <strong className="font-medium text-zinc-900 dark:text-zinc-200">
             Mock Interview Mode:
           </strong>{" "}
           Draft your technical response below and submit for structured grading.
         </span>
-        <span className="hidden font-mono text-[11px] text-zinc-500 sm:inline">
+        <span className="hidden font-mono text-[11px] text-zinc-400 sm:inline dark:text-zinc-500">
           {questions.length} questions
         </span>
       </div>
@@ -91,19 +91,19 @@ export default function InterviewPrep({ questions }: InterviewPrepProps) {
         return (
           <div
             key={idx}
-            className="space-y-4 rounded-xl border border-zinc-800 bg-[#111113] p-5"
+            className="space-y-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#111113]"
           >
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[11px] font-medium text-zinc-500">
+                <span className="font-mono text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
                   Q{questionNumber}
                 </span>
-                <span className="rounded border border-zinc-800 bg-[#09090B] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-300">
+                <span className="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-700 dark:border-zinc-800 dark:bg-[#09090B] dark:text-zinc-300">
                   {item.topic}
                 </span>
               </div>
 
-              <h3 className="text-sm font-semibold leading-snug text-zinc-100 sm:text-base">
+              <h3 className="text-sm font-semibold leading-snug text-zinc-900 sm:text-base dark:text-zinc-100">
                 {item.question}
               </h3>
             </div>
@@ -117,14 +117,14 @@ export default function InterviewPrep({ questions }: InterviewPrepProps) {
                   setAnswers((prev) => ({ ...prev, [idx]: e.target.value }))
                 }
                 placeholder="Write how you would explain this architecture decision in a technical interview..."
-                className="w-full rounded-lg border border-zinc-800 bg-[#09090B] p-3 text-xs leading-relaxed text-zinc-200 placeholder-zinc-600 transition-colors focus:border-zinc-600 focus:outline-none sm:text-sm"
+                className="w-full rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-xs leading-relaxed text-zinc-900 placeholder-zinc-400 transition-colors focus:border-zinc-400 focus:bg-white focus:outline-none sm:text-sm dark:border-zinc-800 dark:bg-[#09090B] dark:text-zinc-200 dark:placeholder-zinc-600 dark:focus:border-zinc-600 dark:focus:bg-[#09090B]"
               />
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <button
                   onClick={() => handleEvaluate(idx, item)}
                   disabled={isEvaluating || !(answers[idx] || "").trim()}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md bg-zinc-100 px-3.5 text-xs font-semibold text-zinc-950 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md bg-zinc-900 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
                 >
                   {isEvaluating ? (
                     <>
@@ -141,7 +141,7 @@ export default function InterviewPrep({ questions }: InterviewPrepProps) {
 
                 <button
                   onClick={() => toggleReveal(idx)}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-zinc-800 bg-[#09090B] px-3 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:bg-zinc-900 hover:text-zinc-100"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#09090B] dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
                 >
                   {isRevealed ? (
                     <>
@@ -160,40 +160,40 @@ export default function InterviewPrep({ questions }: InterviewPrepProps) {
 
             {/* Evaluation Readout */}
             {evaluation && (
-              <div className="space-y-3 rounded-lg border border-zinc-800 bg-[#09090B] p-4">
-                <div className="flex items-center justify-between border-b border-zinc-800/80 pb-2.5">
-                  <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-400">
+              <div className="space-y-3 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-[#09090B]">
+                <div className="flex items-center justify-between border-b border-zinc-200 pb-2.5 dark:border-zinc-800/80">
+                  <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     Evaluation Feedback
                   </span>
                   <span
                     className={`rounded border px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${
                       evaluation.score >= 8
-                        ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-400"
+                        ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                         : evaluation.score >= 5
-                        ? "border-amber-500/25 bg-amber-500/10 text-amber-400"
-                        : "border-rose-500/25 bg-rose-500/10 text-rose-400"
+                        ? "border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                        : "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-400"
                     }`}
                   >
                     {evaluation.score}/10
                   </span>
                 </div>
 
-                <p className="text-xs leading-relaxed text-zinc-300">
+                <p className="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
                   {evaluation.feedbackSummary}
                 </p>
 
                 {evaluation.strengths.length > 0 && (
                   <div className="space-y-1.5">
-                    <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-emerald-400">
+                    <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                       Covered Well
                     </div>
                     <ul className="space-y-1">
                       {evaluation.strengths.map((s, sIdx) => (
                         <li
                           key={sIdx}
-                          className="flex items-start gap-2 text-xs text-zinc-300"
+                          className="flex items-start gap-2 text-xs text-zinc-700 dark:text-zinc-300"
                         >
-                          <CheckCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                          <CheckCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                           <span>{s}</span>
                         </li>
                       ))}
@@ -203,16 +203,16 @@ export default function InterviewPrep({ questions }: InterviewPrepProps) {
 
                 {evaluation.improvements.length > 0 && (
                   <div className="space-y-1.5">
-                    <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-amber-400">
+                    <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-amber-600 dark:text-amber-400">
                       Gaps &amp; Improvements
                     </div>
                     <ul className="space-y-1">
                       {evaluation.improvements.map((imp, iIdx) => (
                         <li
                           key={iIdx}
-                          className="flex items-start gap-2 text-xs text-zinc-300"
+                          className="flex items-start gap-2 text-xs text-zinc-700 dark:text-zinc-300"
                         >
-                          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+                          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
                           <span>{imp}</span>
                         </li>
                       ))}
@@ -224,17 +224,17 @@ export default function InterviewPrep({ questions }: InterviewPrepProps) {
 
             {/* Expected Key Talking Points */}
             {isRevealed && (
-              <div className="space-y-2 rounded-lg border border-zinc-800/90 bg-[#09090B] p-4">
-                <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-400">
+              <div className="space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800/90 dark:bg-[#09090B]">
+                <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   Expected Key Talking Points
                 </div>
                 <ul className="space-y-1.5">
                   {item.expectedAnswerKeyPoints.map((point, pIdx) => (
                     <li
                       key={pIdx}
-                      className="flex items-start gap-2 text-xs leading-relaxed text-zinc-300"
+                      className="flex items-start gap-2 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300"
                     >
-                      <CheckCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                      <CheckCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                       <span>{point}</span>
                     </li>
                   ))}

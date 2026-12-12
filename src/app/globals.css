@@ -1,7 +1,17 @@
 @import "tailwindcss";
 @import "@xyflow/react/dist/style.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  --background: #fafafa;
+  --foreground: #18181b;
+  --surface: #ffffff;
+  --surface-elevated: #f4f4f5;
+  --border-subtle: #e4e4e7;
+}
+
+.dark {
   --background: #09090b;
   --foreground: #f4f4f5;
   --surface: #111113;
@@ -16,10 +26,6 @@
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-html {
-  color-scheme: dark;
-}
-
 body {
   background-color: var(--background);
   color: var(--foreground);
@@ -28,26 +34,26 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Precision React Flow overrides */
+/* Precision React Flow controls — Light mode */
 .react-flow__controls {
-  background: #111113;
-  border: 1px solid #27272a;
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
   border-radius: 0.5rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   overflow: hidden;
 }
 
 .react-flow__controls-button {
-  background: #111113;
-  border-bottom: 1px solid #27272a;
-  fill: #a1a1aa;
-  color: #a1a1aa;
+  background: #ffffff;
+  border-bottom: 1px solid #e4e4e7;
+  fill: #52525b;
+  color: #52525b;
   transition: background-color 150ms ease, fill 150ms ease;
 }
 
 .react-flow__controls-button:hover {
-  background: #18181b;
-  fill: #f4f4f5;
+  background: #f4f4f5;
+  fill: #18181b;
 }
 
 .react-flow__controls-button:last-child {
@@ -55,9 +61,33 @@ body {
 }
 
 .react-flow__minimap {
-  background: #111113;
-  border: 1px solid #27272a;
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
   border-radius: 0.5rem;
+}
+
+/* Precision React Flow controls — Dark mode */
+.dark .react-flow__controls {
+  background: #111113;
+  border-color: #27272a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.dark .react-flow__controls-button {
+  background: #111113;
+  border-bottom-color: #27272a;
+  fill: #a1a1aa;
+  color: #a1a1aa;
+}
+
+.dark .react-flow__controls-button:hover {
+  background: #18181b;
+  fill: #f4f4f5;
+}
+
+.dark .react-flow__minimap {
+  background: #111113;
+  border-color: #27272a;
 }
 
 .react-flow__attribution {
