@@ -13,7 +13,7 @@ export function getLayoutedElements(
   const dagreGraph = new dagre.graphlib.Graph();
   dagreGraph.setDefaultEdgeLabel(() => ({}));
   dagreGraph.setGraph({ rankdir: direction, nodesep: 90, ranksep: 120 });
-  
+
   archNodes.forEach((node) => {
     dagreGraph.setNode(node.id, { width: NODE_WIDTH, height: NODE_HEIGHT });
   });
@@ -47,9 +47,14 @@ export function getLayoutedElements(
     target: edge.target,
     label: edge.label,
     animated: true,
-    style: { stroke: "#64748b", strokeWidth: 2 },
-    labelStyle: { fill: "#cbd5e1", fontSize: 11, fontWeight: 500 },
-    labelBgStyle: { fill: "#1e293b", fillOpacity: 0.9 },
+    style: { stroke: "#52525b", strokeWidth: 1.5 },
+    labelStyle: {
+      fill: "#d4d4d8",
+      fontSize: 10,
+      fontWeight: 500,
+      fontFamily: "var(--font-geist-mono), monospace",
+    },
+    labelBgStyle: { fill: "#18181b", fillOpacity: 0.95 },
     labelBgPadding: [6, 3] as [number, number],
     labelBgBorderRadius: 4,
   }));

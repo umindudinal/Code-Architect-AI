@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { SessionProvider } from "next-auth/react";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const geistSans = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist-sans",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+});
 
 export const metadata: Metadata = {
-  title: "CodeArchitect AI - GitHub Architecture Visualizer & Code Auditor",
-  description: "Visualize system architecture, detect security flaws, and generate technical interview questions.",
+  title: "CodeArchitect — Repository Architecture & Security Workbench",
+  description:
+    "Map system architecture, audit security and bottlenecks, and rehearse codebase-specific technical interviews.",
 };
 
 export default function RootLayout({
@@ -16,8 +25,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable}`}
+    >
+      <body className="min-h-screen bg-[#09090B] font-sans text-zinc-100 antialiased selection:bg-zinc-700 selection:text-white">
         <SessionProvider>{children}</SessionProvider>
       </body>
     </html>

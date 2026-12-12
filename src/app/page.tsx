@@ -9,14 +9,16 @@ import SecurityPanel from "@/components/review/SecurityPanel";
 import InterviewPrep from "@/components/review/InterviewPrep";
 import {
   GitBranch,
-  Search,
+  ArrowRight,
   Loader2,
   Network,
   ShieldAlert,
-  MessageSquareCode,
+  Terminal,
   AlertCircle,
-  Sparkles,
   LogOut,
+  Lock,
+  Globe,
+  ChevronDown,
 } from "lucide-react";
 
 type ActiveTab = "architecture" | "security" | "interview";
@@ -27,6 +29,26 @@ interface UserRepo {
   htmlUrl: string;
   isPrivate: boolean;
   language: string | null;
+}
+
+function BrandMark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="8.5" y="14" width="7" height="7" rx="1.5" />
+      <path d="M6.5 10v2.5a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5V10" />
+      <path d="M12 14v0" />
+    </svg>
+  );
 }
 
 function GitHubIcon({ className }: { className?: string }) {
@@ -41,10 +63,31 @@ function GitHubIcon({ className }: { className?: string }) {
   );
 }
 
+const CAPABILITIES = [
+  {
+    index: "01",
+    title: "Architecture Graph",
+    description:
+      "Auto-laid-out system topology across frontend, API, service, and database layers with PNG export.",
+  },
+  {
+    index: "02",
+    title: "Security & Bottlenecks",
+    description:
+      "File-level vulnerability detection, severity classification, and concrete remediation steps.",
+  },
+  {
+    index: "03",
+    title: "Technical Interview Prep",
+    description:
+      "Codebase-specific architecture questions with instant AI evaluation against key talking points.",
+  },
+];
+
 export default function HomePage() {
   const { data: session, status } = useSession();
   const [userRepos, setUserRepos] = useState<UserRepo[]>([]);
-  const [loadingRepos, setLoadingRepos] = useState(false);
+  const [reposLoaded, setReposLoaded] = useState(false);
 
   const [repoUrl, setRepoUrl] = useState("");
   const [loading, setLoading] = useState(false);
@@ -52,19 +95,33 @@ export default function HomePage() {
   const [result, setResult] = useState<RepoAnalysisResult | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>("architecture");
 
+  const loadingRepos = status === "authenticated" && !reposLoaded;
+  const visibleRepos = status === "authenticated" ? userRepos : [];
+
   useEffect(() => {
-    if (status === "authenticated") {
-      setLoadingRepos(true);
-      fetch("/api/repos")
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.repos) setUserRepos(data.repos);
-        })
-        .catch((err) => console.error("Repo list error:", err))
-        .finally(() => setLoadingRepos(false));
-    } else {
-      setUserRepos([]);
-    }
+    if (status !== "authenticated") return;
+
+    let cancelled = false;
+    const loadRepos = async () => {
+      try {
+        const res = await fetch("/api/repos");
+        const data = await res.json();
+        if (!cancelled && data.repos) {
+          setUserRepos(data.repos);
+        }
+      } catch (err) {
+        console.error("Repo list error:", err);
+      } finally {
+        if (!cancelled) {
+          setReposLoaded(true);
+        }
+      }
+    };
+
+    void loadRepos();
+    return () => {
+      cancelled = true;
+    };
   }, [status]);
 
   const handleAnalyze = async (e: React.FormEvent) => {
@@ -100,59 +157,59 @@ export default function HomePage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 selection:bg-indigo-500/30">
-      {/* Top Navbar */}
-      <header className="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 shadow-lg shadow-indigo-500/20">
-              <Sparkles className="h-5 w-5 text-white" />
+    <main className="min-h-screen bg-[#09090B] text-zinc-100">
+      {/* Minimal Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#09090B]/85 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-800 bg-[#111113] text-zinc-100">
+              <BrandMark className="h-4 w-4" />
             </div>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight text-white">
-                CodeArchitect <span className="text-indigo-400">AI</span>
-              </h1>
-              <p className="text-[11px] text-slate-400 hidden sm:block">
-                Automated System Architecture, Security Audit & Interview Prep
-              </p>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold tracking-tight text-zinc-100">
+                CodeArchitect
+              </span>
+              <span className="hidden sm:inline-flex items-center rounded border border-zinc-800 bg-[#111113] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-400">
+                Workbench
+              </span>
             </div>
           </div>
 
-          {/* GitHub Auth Controls */}
+          {/* Auth Controls */}
           <div>
             {status === "loading" ? (
-              <div className="h-9 w-28 animate-pulse rounded-xl bg-slate-800" />
+              <div className="h-8 w-28 animate-pulse rounded-md bg-zinc-900" />
             ) : session?.user ? (
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5">
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 rounded-md border border-zinc-800 bg-[#111113] px-2.5 py-1">
                   {session.user.image && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={session.user.image}
                       alt={session.user.name || "User"}
-                      className="h-6 w-6 rounded-full"
+                      className="h-5 w-5 rounded-full"
                     />
                   )}
-                  <span className="text-xs font-medium text-slate-200 hidden sm:inline">
+                  <span className="hidden text-xs font-medium text-zinc-200 sm:inline">
                     {session.user.name}
                   </span>
                 </div>
                 <button
                   onClick={() => signOut()}
                   title="Sign out"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-zinc-800 bg-[#111113] px-2.5 text-xs font-medium text-zinc-400 transition-colors hover:border-zinc-700 hover:bg-zinc-900 hover:text-zinc-100"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Sign Out</span>
+                  <span className="hidden sm:inline">Sign out</span>
                 </button>
               </div>
             ) : (
               <button
                 onClick={() => signIn("github")}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-all"
+                className="inline-flex h-8 items-center gap-2 rounded-md border border-zinc-800 bg-[#111113] px-3 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-900 hover:text-white"
               >
-                <GitHubIcon className="h-4 w-4" />
-                Sign in with GitHub
+                <GitHubIcon className="h-3.5 w-3.5" />
+                Connect GitHub
               </button>
             )}
           </div>
@@ -160,209 +217,250 @@ export default function HomePage() {
       </header>
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-8">
-        {/* Hero & URL Input Section */}
-        <section className="mx-auto max-w-3xl text-center space-y-4">
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-            Visualize & Audit Any{" "}
-            <span className="bg-linear-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
-              GitHub Repository
-            </span>
-          </h2>
-          <p className="text-sm sm:text-base text-slate-400">
-            {session?.user
-              ? "Select one of your public or private repositories below, or paste any GitHub URL."
-              : "Paste a public GitHub URL below, or sign in with GitHub to analyze your private repositories."}
-          </p>
-
-          {/* Logged-in User's Repository Dropdown */}
-          {session?.user && (
-            <div className="mx-auto max-w-xl text-left">
-              <label className="block text-xs font-medium text-slate-400 mb-1.5">
-                Your GitHub Repositories ({userRepos.length})
-              </label>
-              <select
-                disabled={loadingRepos || loading}
-                value={repoUrl}
-                onChange={(e) => setRepoUrl(e.target.value)}
-                className="w-full rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none"
-              >
-                <option value="">
-                  {loadingRepos
-                    ? "Loading your repositories..."
-                    : "-- Select a repository from your account --"}
-                </option>
-                {userRepos.map((repo) => (
-                  <option key={repo.id} value={repo.htmlUrl}>
-                    {repo.isPrivate ? "🔒 [Private]" : "🌐 [Public]"} {repo.fullName}{" "}
-                    {repo.language ? `(${repo.language})` : ""}
-                  </option>
-                ))}
-              </select>
+        {/* Repository Command Bar Section */}
+        <section className="space-y-4">
+          {!result && (
+            <div className="max-w-2xl space-y-2 pt-2">
+              <h1 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-3xl">
+                Repository architecture &amp; security analysis
+              </h1>
+              <p className="text-sm leading-relaxed text-zinc-400">
+                {session?.user
+                  ? "Choose a repository from your GitHub account or paste any repository URL to inspect its architecture, security posture, and interview surface."
+                  : "Enter a public GitHub repository URL or connect your GitHub account to analyze private repositories."}
+              </p>
             </div>
           )}
 
-          <form
-            onSubmit={handleAnalyze}
-            className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
-          >
-            <div className="relative flex-1">
-              <GitBranch className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <input
-                type="url"
-                required
-                value={repoUrl}
-                onChange={(e) => setRepoUrl(e.target.value)}
-                placeholder="https://github.com/username/repository"
-                disabled={loading}
-                className="w-full rounded-xl border border-slate-800 bg-slate-900/90 pl-10 pr-4 py-3 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-60"
-              />
-            </div>
+          <div className="space-y-2.5">
+            {/* Authenticated User Repository Selector */}
+            {session?.user && (
+              <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative w-full max-w-md">
+                  <select
+                    disabled={loadingRepos || loading}
+                    value={repoUrl}
+                    onChange={(e) => setRepoUrl(e.target.value)}
+                    className="h-9 w-full appearance-none rounded-md border border-zinc-800 bg-[#111113] pl-3 pr-8 text-xs text-zinc-200 transition-colors focus:border-zinc-600 focus:outline-none disabled:opacity-50"
+                  >
+                    <option value="">
+                      {loadingRepos
+                        ? "Loading your repositories..."
+                        : `Select from your GitHub repositories (${visibleRepos.length})`}
+                    </option>
+                    {visibleRepos.map((repo) => (
+                      <option key={repo.id} value={repo.htmlUrl}>
+                        {repo.isPrivate ? "[private]" : "[public]"} {repo.fullName}
+                        {repo.language ? ` — ${repo.language}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+                </div>
+                <span className="hidden items-center gap-3 font-mono text-[11px] text-zinc-500 sm:inline-flex">
+                  <span className="inline-flex items-center gap-1">
+                    <Lock className="h-3 w-3" /> Private access enabled
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Globe className="h-3 w-3" /> Public repos
+                  </span>
+                </span>
+              </div>
+            )}
 
-            <button
-              type="submit"
-              disabled={loading || !repoUrl.trim()}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 disabled:cursor-not-allowed disabled:opacity-50 transition-all"
+            {/* Unified Command Input */}
+            <form
+              onSubmit={handleAnalyze}
+              className="flex flex-col gap-2 rounded-lg border border-zinc-800 bg-[#111113] p-1.5 transition-colors focus-within:border-zinc-700 sm:flex-row sm:items-center"
             >
-              {loading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Analyzing...
-                </>
-              ) : (
-                <>
-                  <Search className="h-4 w-4" />
-                  Analyze Repo
-                </>
-              )}
-            </button>
-          </form>
+              <div className="relative flex flex-1 items-center">
+                <GitBranch className="pointer-events-none absolute left-3 h-4 w-4 text-zinc-500" />
+                <input
+                  type="url"
+                  required
+                  value={repoUrl}
+                  onChange={(e) => setRepoUrl(e.target.value)}
+                  placeholder="https://github.com/owner/repository"
+                  disabled={loading}
+                  className="h-9 w-full bg-transparent pl-9 pr-3 font-mono text-xs sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none disabled:opacity-60"
+                />
+              </div>
 
-          {/* Quick Sample Fill (When not logged in) */}
-          {!session?.user && !result && !loading && (
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs text-slate-500">
-              <span>Try sample:</span>
               <button
-                type="button"
-                onClick={() =>
-                  setRepoUrl("https://github.com/umindudinal/GuideLanka-2.0")
-                }
-                className="rounded-md border border-slate-800 bg-slate-900/60 px-2.5 py-1 text-slate-300 hover:border-slate-700 hover:text-white transition-colors"
+                type="submit"
+                disabled={loading || !repoUrl.trim()}
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-zinc-100 px-4 text-xs font-semibold text-zinc-950 transition-colors hover:bg-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
               >
-                umindudinal/GuideLanka-2.0
+                {loading ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Analyzing
+                  </>
+                ) : (
+                  <>
+                    Analyze repository
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </>
+                )}
               </button>
-            </div>
-          )}
+            </form>
+
+            {/* Quick Sample Trigger */}
+            {!session?.user && !result && !loading && (
+              <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+                <span>Sample repository:</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setRepoUrl("https://github.com/umindudinal/GuideLanka-2.0")
+                  }
+                  className="rounded border border-zinc-800 bg-[#111113] px-2 py-0.5 font-mono text-[11px] text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white"
+                >
+                  umindudinal/GuideLanka-2.0
+                </button>
+              </div>
+            )}
+          </div>
         </section>
+
+        {/* Idle Capability Grid */}
+        {!result && !loading && !error && (
+          <section className="grid grid-cols-1 divide-y divide-zinc-800/80 rounded-xl border border-zinc-800/80 bg-[#111113]/50 md:grid-cols-3 md:divide-x md:divide-y-0">
+            {CAPABILITIES.map((cap) => (
+              <div key={cap.index} className="p-5 space-y-2">
+                <div className="font-mono text-[11px] text-zinc-500">
+                  {cap.index}
+                </div>
+                <h2 className="text-sm font-medium text-zinc-100">
+                  {cap.title}
+                </h2>
+                <p className="text-xs leading-relaxed text-zinc-400">
+                  {cap.description}
+                </p>
+              </div>
+            ))}
+          </section>
+        )}
 
         {/* Loading State */}
         {loading && (
-          <div className="mx-auto max-w-xl rounded-2xl border border-slate-800 bg-slate-900/50 p-8 text-center space-y-4">
-            <Loader2 className="mx-auto h-10 w-10 animate-spin text-indigo-400" />
-            <div className="space-y-1">
-              <h3 className="text-base font-semibold text-white">
-                Scanning Repository & Mapping Architecture...
-              </h3>
-              <p className="text-xs text-slate-400">
-                Fetching file tree via GitHub API and running deep code analysis
-                with Gemini. This usually takes 5–12 seconds.
-              </p>
+          <div className="rounded-xl border border-zinc-800 bg-[#111113] p-8">
+            <div className="flex items-center gap-3">
+              <Loader2 className="h-4 w-4 animate-spin text-zinc-300" />
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-zinc-100">
+                  Scanning repository tree and mapping architecture
+                </p>
+                <p className="font-mono text-xs text-zinc-500">
+                  Fetching source files via GitHub API and running structured
+                  analysis. Usually completes in 5–12 seconds.
+                </p>
+              </div>
             </div>
           </div>
         )}
 
         {/* Error Banner */}
         {error && (
-          <div className="mx-auto max-w-2xl flex items-start gap-3 rounded-xl border border-rose-500/30 bg-rose-950/30 p-4 text-sm text-rose-200">
-            <AlertCircle className="h-5 w-5 shrink-0 text-rose-400 mt-0.5" />
+          <div className="flex items-start gap-3 rounded-lg border border-rose-500/25 bg-rose-950/20 p-4 text-sm text-rose-200">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
             <div>
-              <p className="font-semibold">Analysis Failed</p>
-              <p className="text-xs text-rose-300/90 mt-0.5">{error}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-rose-300">
+                Analysis failed
+              </p>
+              <p className="mt-1 text-xs text-rose-200/90">{error}</p>
             </div>
           </div>
         )}
 
         {/* Analysis Results Workspace */}
         {result && (
-          <div className="space-y-6 animate-in fade-in duration-300">
+          <div className="space-y-6">
             <CodeScoreCard
               repoName={result.repoName}
               qualityScore={result.qualityScore}
               architectureSummary={result.architectureSummary}
             />
 
-            <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
-              <button
-                onClick={() => setActiveTab("architecture")}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all ${
-                  activeTab === "architecture"
-                    ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20"
-                    : "bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
-                }`}
-              >
-                <Network className="h-4 w-4" />
-                Architecture Diagram
-                <span className="rounded-full bg-black/25 px-2 py-0.5 text-xs">
-                  {result.nodes.length}
-                </span>
-              </button>
+            {/* Underline Navigation Tabs */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800">
+              <nav className="-mb-px flex items-center gap-6 overflow-x-auto">
+                <button
+                  onClick={() => setActiveTab("architecture")}
+                  className={`inline-flex items-center gap-2 border-b-2 pb-3 text-xs font-medium transition-colors whitespace-nowrap ${
+                    activeTab === "architecture"
+                      ? "border-zinc-100 text-zinc-100"
+                      : "border-transparent text-zinc-400 hover:text-zinc-200"
+                  }`}
+                >
+                  <Network className="h-3.5 w-3.5" />
+                  Architecture
+                  <span className="rounded bg-zinc-800/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                    {result.nodes.length}
+                  </span>
+                </button>
 
-              <button
-                onClick={() => setActiveTab("security")}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all ${
-                  activeTab === "security"
-                    ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20"
-                    : "bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
-                }`}
-              >
-                <ShieldAlert className="h-4 w-4" />
-                Security & Bottlenecks
-                <span className="rounded-full bg-black/25 px-2 py-0.5 text-xs">
-                  {result.securityIssues.length}
-                </span>
-              </button>
+                <button
+                  onClick={() => setActiveTab("security")}
+                  className={`inline-flex items-center gap-2 border-b-2 pb-3 text-xs font-medium transition-colors whitespace-nowrap ${
+                    activeTab === "security"
+                      ? "border-zinc-100 text-zinc-100"
+                      : "border-transparent text-zinc-400 hover:text-zinc-200"
+                  }`}
+                >
+                  <ShieldAlert className="h-3.5 w-3.5" />
+                  Security &amp; Bottlenecks
+                  <span className="rounded bg-zinc-800/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                    {result.securityIssues.length}
+                  </span>
+                </button>
 
-              <button
-                onClick={() => setActiveTab("interview")}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all ${
-                  activeTab === "interview"
-                    ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20"
-                    : "bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
-                }`}
-              >
-                <MessageSquareCode className="h-4 w-4" />
-                Interview Prep Q&A
-                <span className="rounded-full bg-black/25 px-2 py-0.5 text-xs">
-                  {result.interviewQuestions.length}
-                </span>
-              </button>
+                <button
+                  onClick={() => setActiveTab("interview")}
+                  className={`inline-flex items-center gap-2 border-b-2 pb-3 text-xs font-medium transition-colors whitespace-nowrap ${
+                    activeTab === "interview"
+                      ? "border-zinc-100 text-zinc-100"
+                      : "border-transparent text-zinc-400 hover:text-zinc-200"
+                  }`}
+                >
+                  <Terminal className="h-3.5 w-3.5" />
+                  Interview Prep
+                  <span className="rounded bg-zinc-800/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                    {result.interviewQuestions.length}
+                  </span>
+                </button>
+              </nav>
+
+              {activeTab === "architecture" && (
+                <div className="hidden items-center gap-4 pb-3 text-[11px] text-zinc-400 sm:flex">
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-sky-400" />
+                    Frontend
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                    API
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-amber-400" />
+                    Service
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-violet-400" />
+                    Database
+                  </span>
+                </div>
+              )}
             </div>
 
             <div>
               {activeTab === "architecture" && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs text-slate-400">
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between text-xs text-zinc-500">
                     <span>
-                      💡 Click any node on the canvas to inspect its file path
-                      and AI refactoring suggestions.
+                      Select any node on the canvas to inspect its file path and
+                      refactoring notes.
                     </span>
-                    <div className="hidden sm:flex items-center gap-3">
-                      <span className="flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
-                        Frontend
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                        API
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-                        Service
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-purple-500" />
-                        Database
-                      </span>
-                    </div>
                   </div>
                   <ArchitectureFlow
                     nodes={result.nodes}

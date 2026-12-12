@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Award, Layers } from "lucide-react";
+import { GitFork } from "lucide-react";
 
 interface CodeScoreCardProps {
   repoName: string;
@@ -14,47 +14,76 @@ export default function CodeScoreCard({
   qualityScore,
   architectureSummary,
 }: CodeScoreCardProps) {
-  const getScoreColor = (score: number) => {
-    if (score >= 80) return "text-emerald-400 border-emerald-500/40 bg-emerald-500/10";
-    if (score >= 60) return "text-amber-400 border-amber-500/40 bg-amber-500/10";
-    return "text-rose-400 border-rose-500/40 bg-rose-500/10";
+  const getScoreMeta = (score: number) => {
+    if (score >= 80) {
+      return {
+        text: "text-emerald-400",
+        bar: "bg-emerald-400",
+        pill: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
+        label: "Production Ready",
+      };
+    }
+    if (score >= 60) {
+      return {
+        text: "text-amber-400",
+        bar: "bg-amber-400",
+        pill: "border-amber-500/20 bg-amber-500/10 text-amber-400",
+        label: "Needs Polish",
+      };
+    }
+    return {
+      text: "text-rose-400",
+      bar: "bg-rose-400",
+      pill: "border-rose-500/20 bg-rose-500/10 text-rose-400",
+      label: "Needs Refactoring",
+    };
   };
 
-  const getScoreLabel = (score: number) => {
-    if (score >= 80) return "Production Ready";
-    if (score >= 60) return "Good / Needs Polish";
-    return "Needs Refactoring";
-  };
+  const clampedScore = Math.max(0, Math.min(100, qualityScore));
+  const meta = getScoreMeta(clampedScore);
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 backdrop-blur-sm">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-2 max-w-3xl">
-          <div className="inline-flex items-center gap-2 rounded-full bg-indigo-500/10 border border-indigo-500/30 px-3 py-1 text-xs font-medium text-indigo-300">
-            <Layers className="h-3.5 w-3.5" />
+    <div className="rounded-xl border border-zinc-800 bg-[#111113] p-5 sm:p-6">
+      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-start">
+        <div className="max-w-3xl space-y-2.5">
+          <div className="inline-flex items-center gap-1.5 rounded border border-zinc-800 bg-[#09090B] px-2.5 py-1 font-mono text-xs text-zinc-300">
+            <GitFork className="h-3.5 w-3.5 text-zinc-500" />
             {repoName}
           </div>
-          <h2 className="text-xl font-bold text-white">System Architecture Overview</h2>
-          <p className="text-sm leading-relaxed text-slate-300">
+          <h2 className="text-lg font-semibold tracking-tight text-zinc-100">
+            System Architecture Overview
+          </h2>
+          <p className="text-sm leading-relaxed text-zinc-400">
             {architectureSummary}
           </p>
         </div>
 
-        {/* Quality Score Badge */}
-        <div
-          className={`flex shrink-0 flex-col items-center justify-center rounded-2xl border px-6 py-4 ${getScoreColor(
-            qualityScore
-          )}`}
-        >
-          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider opacity-90">
-            <Award className="h-4 w-4" />
-            Code Quality
+        {/* Tabular Quality Score Block */}
+        <div className="w-full shrink-0 rounded-lg border border-zinc-800 bg-[#09090B] p-4 md:w-56">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-500">
+              Quality Score
+            </span>
+            <span
+              className={`rounded border px-2 py-0.5 text-[10px] font-medium ${meta.pill}`}
+            >
+              {meta.label}
+            </span>
           </div>
-          <div className="mt-1 text-4xl font-extrabold">
-            {qualityScore}
-            <span className="text-lg font-medium opacity-70">/100</span>
+
+          <div className="mt-2 flex items-baseline gap-1 font-mono tabular-nums">
+            <span className={`text-3xl font-semibold ${meta.text}`}>
+              {clampedScore}
+            </span>
+            <span className="text-sm text-zinc-500">/100</span>
           </div>
-          <div className="mt-1 text-xs font-medium">{getScoreLabel(qualityScore)}</div>
+
+          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+            <div
+              className={`h-full rounded-full transition-all ${meta.bar}`}
+              style={{ width: `${clampedScore}%` }}
+            />
+          </div>
         </div>
       </div>
     </div>

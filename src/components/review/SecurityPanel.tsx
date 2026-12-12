@@ -2,7 +2,14 @@
 
 import React from "react";
 import { SecurityIssue } from "@/types/analysis";
-import { ShieldAlert, AlertTriangle, Info, FileCode, Wrench, CheckCircle2 } from "lucide-react";
+import {
+  ShieldAlert,
+  AlertTriangle,
+  Info,
+  FileCode,
+  Wrench,
+  CheckCircle2,
+} from "lucide-react";
 
 interface SecurityPanelProps {
   issues: SecurityIssue[];
@@ -10,22 +17,22 @@ interface SecurityPanelProps {
 
 const SEVERITY_CONFIG = {
   high: {
-    badge: "bg-rose-500/20 text-rose-300 border-rose-500/40",
-    border: "border-rose-500/30",
+    badge: "border-rose-500/25 bg-rose-500/10 text-rose-400",
+    accentBar: "bg-rose-500/70",
     icon: ShieldAlert,
     iconColor: "text-rose-400",
     order: 1,
   },
   medium: {
-    badge: "bg-amber-500/20 text-amber-300 border-amber-500/40",
-    border: "border-amber-500/30",
+    badge: "border-amber-500/25 bg-amber-500/10 text-amber-400",
+    accentBar: "bg-amber-500/70",
     icon: AlertTriangle,
     iconColor: "text-amber-400",
     order: 2,
   },
   low: {
-    badge: "bg-sky-500/20 text-sky-300 border-sky-500/40",
-    border: "border-sky-500/30",
+    badge: "border-sky-500/25 bg-sky-500/10 text-sky-400",
+    accentBar: "bg-sky-500/70",
     icon: Info,
     iconColor: "text-sky-400",
     order: 3,
@@ -41,18 +48,21 @@ export default function SecurityPanel({ issues }: SecurityPanelProps) {
 
   if (sortedIssues.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-900/50 p-12 text-center">
-        <CheckCircle2 className="h-12 w-12 text-emerald-400 mb-3" />
-        <h3 className="text-lg font-semibold text-white">No Major Issues Detected</h3>
-        <p className="text-sm text-slate-400 mt-1">
-          Gemini didn&apos;t spot critical security flaws or bottlenecks in the analyzed files.
+      <div className="flex flex-col items-center justify-center rounded-xl border border-zinc-800 bg-[#111113] p-12 text-center">
+        <CheckCircle2 className="mb-3 h-8 w-8 text-emerald-400" />
+        <h3 className="text-sm font-semibold text-zinc-100">
+          No critical vulnerabilities detected
+        </h3>
+        <p className="mt-1 max-w-md text-xs text-zinc-400">
+          Static and AI review did not flag security vulnerabilities or major
+          bottlenecks in the inspected files.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {sortedIssues.map((issue, idx) => {
         const config = SEVERITY_CONFIG[issue.severity] || SEVERITY_CONFIG.medium;
         const Icon = config.icon;
@@ -60,35 +70,42 @@ export default function SecurityPanel({ issues }: SecurityPanelProps) {
         return (
           <div
             key={idx}
-            className={`rounded-xl border ${config.border} bg-slate-900/70 p-5 transition-all hover:bg-slate-900`}
+            className="relative overflow-hidden rounded-xl border border-zinc-800 bg-[#111113] p-5 transition-colors hover:border-zinc-700"
           >
+            <span
+              className={`absolute inset-y-0 left-0 w-0.5 ${config.accentBar}`}
+            />
+
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <Icon className={`h-5 w-5 shrink-0 ${config.iconColor}`} />
-                <h3 className="text-base font-bold text-white">{issue.title}</h3>
+                <Icon className={`h-4 w-4 shrink-0 ${config.iconColor}`} />
+                <h3 className="text-sm font-semibold text-zinc-100">
+                  {issue.title}
+                </h3>
               </div>
+
               <span
-                className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${config.badge}`}
+                className={`rounded border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider ${config.badge}`}
               >
-                {issue.severity} Severity
+                {issue.severity}
               </span>
             </div>
 
-            <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-md bg-slate-950 px-2.5 py-1 text-xs font-mono text-slate-300 border border-slate-800">
-              <FileCode className="h-3.5 w-3.5 text-slate-400" />
+            <div className="mt-2.5 inline-flex items-center gap-1.5 rounded border border-zinc-800 bg-[#09090B] px-2 py-0.5 font-mono text-[11px] text-zinc-400">
+              <FileCode className="h-3 w-3 text-zinc-500" />
               {issue.filePath}
             </div>
 
-            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+            <p className="mt-3 text-xs leading-relaxed text-zinc-300">
               {issue.description}
             </p>
 
-            <div className="mt-4 rounded-lg border border-emerald-500/20 bg-emerald-950/20 p-3.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400 mb-1">
-                <Wrench className="h-3.5 w-3.5" />
-                Recommended Fix
+            <div className="mt-4 rounded-lg border border-zinc-800/90 bg-[#09090B] p-3.5">
+              <div className="mb-1 flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-400">
+                <Wrench className="h-3 w-3 text-emerald-400" />
+                Remediation
               </div>
-              <p className="text-xs leading-relaxed text-slate-200">
+              <p className="text-xs leading-relaxed text-zinc-300">
                 {issue.fixSuggestion}
               </p>
             </div>
