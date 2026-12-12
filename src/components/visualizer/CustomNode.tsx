@@ -39,7 +39,7 @@ export default function CustomNode({ data, selected }: NodeProps) {
 
   return (
     <div
-      className={`w-[240px] rounded-xl border-2 px-3.5 py-2.5 shadow-lg backdrop-blur-md transition-all ${
+      className={`w-60 rounded-xl border-2 px-3.5 py-2.5 shadow-lg backdrop-blur-md transition-all ${
         style.border
       } ${style.bg} ${
         selected ? "ring-2 ring-white scale-105" : "hover:brightness-110"
@@ -48,7 +48,7 @@ export default function CustomNode({ data, selected }: NodeProps) {
       <Handle
         type="target"
         position={Position.Top}
-        className="!h-2.5 !w-2.5 !bg-slate-300"
+        className="h-2.5! w-2.5! bg-slate-300!"
       />
 
       <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -71,7 +71,7 @@ export default function CustomNode({ data, selected }: NodeProps) {
       <Handle
         type="source"
         position={Position.Bottom}
-        className="!h-2.5 !w-2.5 !bg-slate-300"
+        className="h-2.5! w-2.5! bg-slate-300!"
       />
     </div>
   );
