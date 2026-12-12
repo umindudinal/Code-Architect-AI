@@ -31,6 +31,7 @@ export default function InterviewPrep({ questions }: InterviewPrepProps) {
   const [evaluations, setEvaluations] = useState<
     Record<number, EvaluationResult>
   >({});
+  const [evalErrors, setEvalErrors] = useState<Record<number, string>>({});
 
   const toggleReveal = (index: number) => {
     setRevealedIndexes((prev) => ({
@@ -44,6 +45,11 @@ export default function InterviewPrep({ questions }: InterviewPrepProps) {
     if (!userAnswer || !userAnswer.trim()) return;
 
     setEvaluating((prev) => ({ ...prev, [index]: true }));
+    setEvalErrors((prev) => {
+      const next = { ...prev };
+      delete next[index];
+      return next;
+    });
 
     try {
       const res = await fetch("/api/evaluate-answer", {
@@ -60,9 +66,18 @@ export default function InterviewPrep({ questions }: InterviewPrepProps) {
       const data = await res.json();
       if (res.ok) {
         setEvaluations((prev) => ({ ...prev, [index]: data }));
+      } else {
+        setEvalErrors((prev) => ({
+          ...prev,
+          [index]: data.error || "Failed to evaluate your answer.",
+        }));
       }
     } catch (err) {
       console.error("Failed to evaluate:", err);
+      setEvalErrors((prev) => ({
+        ...prev,
+        [index]: "Network error while evaluating your answer.",
+      }));
     } finally {
       setEvaluating((prev) => ({ ...prev, [index]: false }));
     }
@@ -86,6 +101,7 @@ export default function InterviewPrep({ questions }: InterviewPrepProps) {
         const isRevealed = !!revealedIndexes[idx];
         const isEvaluating = !!evaluating[idx];
         const evaluation = evaluations[idx];
+        const evalError = evalErrors[idx];
         const questionNumber = String(idx + 1).padStart(2, "0");
 
         return (
@@ -157,6 +173,13 @@ export default function InterviewPrep({ questions }: InterviewPrepProps) {
                 </button>
               </div>
             </div>
+
+            {/* Evaluation Error */}
+            {evalError && (
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800 dark:border-rose-500/25 dark:bg-rose-950/20 dark:text-rose-200">
+                {evalError}
+              </div>
+            )}
 
             {/* Evaluation Readout */}
             {evaluation && (

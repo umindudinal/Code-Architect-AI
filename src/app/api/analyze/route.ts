@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchRepoCodebase } from "@/lib/github";
-import { analyzeCodebaseWithGemini } from "@/lib/gemini";
+import {
+  analyzeCodebaseWithGemini,
+  formatGeminiApiErrorResponse,
+} from "@/lib/gemini";
 import { auth } from "@/auth";
 
 export async function POST(req: NextRequest) {
@@ -10,7 +13,7 @@ export async function POST(req: NextRequest) {
 
     if (!repoUrl || typeof repoUrl !== "string") {
       return NextResponse.json(
-        { error: "කරුණාකර වලංගු GitHub repository URL එකක් ලබා දෙන්න." },
+        { error: "Please provide a valid GitHub repository URL." },
         { status: 400 }
       );
     }
@@ -22,11 +25,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Logged-in user ගේ GitHub access token එක ලබා ගැනීම (තිබේ නම්)
     const session = await auth();
-    const userAccessToken = (session as { accessToken?: string } | null)?.accessToken;
+    const userAccessToken = (session as { accessToken?: string } | null)
+      ?.accessToken;
 
-    // 1. GitHub repository එකෙන් file tree සහ source files fetch කිරීම
     let repoData;
     try {
       repoData = await fetchRepoCodebase(repoUrl, userAccessToken);
@@ -34,37 +36,50 @@ export async function POST(req: NextRequest) {
       const err = ghError as { status?: number; message?: string };
       if (err.status === 404) {
         return NextResponse.json(
-          { error: "GitHub Repository එක හමු නොවීය. Private repo එකක් නම් කරුණාකර GitHub හරහා Sign in වන්න." },
+          {
+            error:
+              "GitHub repository not found. If this is a private repository, sign in with GitHub first.",
+          },
           { status: 404 }
         );
       }
-      throw ghError;
+      if (err.status === 401 || err.status === 403) {
+        return NextResponse.json(
+          {
+            error:
+              "GitHub API authentication or rate limit error. Try signing out and back in, or configuring GITHUB_TOKEN.",
+          },
+          { status: err.status }
+        );
+      }
+      return NextResponse.json(
+        {
+          error:
+            err.message ||
+            "Failed to fetch repository contents from GitHub.",
+        },
+        { status: 502 }
+      );
     }
 
     if (repoData.files.length === 0) {
       return NextResponse.json(
-        { error: "මෙම repository එක තුළ analyze කිරීමට සුදුසු source code files හමු නොවීය." },
+        {
+          error:
+            "No supported source code files were found in this repository to analyze.",
+        },
         { status: 400 }
       );
     }
 
     const analysisResult = await analyzeCodebaseWithGemini(repoData);
     return NextResponse.json(analysisResult, { status: 200 });
-
   } catch (error: unknown) {
     console.error("Analysis API Error:", error);
-    const err = error as { status?: number; message?: string };
-
-    if (err.status === 429) {
-      return NextResponse.json(
-        { error: "API rate limit ඉක්මවා ඇත. මඳ වේලාවකින් නැවත උත්සාහ කරන්න." },
-        { status: 429 }
-      );
-    }
-
-    return NextResponse.json(
-      { error: err.message || "Codebase එක analyze කිරීමේදී දෝෂයක් ඇති විය." },
-      { status: 500 }
+    const { error: message, status } = formatGeminiApiErrorResponse(
+      error,
+      "An error occurred while analyzing the codebase."
     );
+    return NextResponse.json({ error: message }, { status });
   }
 }

@@ -1,20 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GoogleGenAI, Type, Schema } from "@google/genai";
+import { Type, Schema } from "@google/genai";
+import {
+  formatGeminiApiErrorResponse,
+  generateStructuredJson,
+} from "@/lib/gemini";
 
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-});
+interface EvaluationResponse {
+  score: number;
+  feedbackSummary: string;
+  strengths: string[];
+  improvements: string[];
+}
 
 const evaluationSchema: Schema = {
   type: Type.OBJECT,
   properties: {
     score: {
       type: Type.INTEGER,
-      description: "Score out of 10 based on technical accuracy and completeness",
+      description:
+        "Score out of 10 based on technical accuracy and completeness",
     },
     feedbackSummary: {
       type: Type.STRING,
-      description: "Constructive 2-3 sentence feedback from a senior technical interviewer perspective",
+      description:
+        "Constructive 2-3 sentence feedback from a senior technical interviewer perspective",
     },
     strengths: {
       type: Type.ARRAY,
@@ -36,7 +45,7 @@ export async function POST(req: NextRequest) {
 
     if (!userAnswer || !userAnswer.trim()) {
       return NextResponse.json(
-        { error: "කරුණාකර ඔබේ පිළිතුර ඇතුළත් කරන්න." },
+        { error: "Please enter an answer before submitting for evaluation." },
         { status: 400 }
       );
     }
@@ -56,26 +65,18 @@ Candidate's Answer:
 Provide a score out of 10, a concise summary of how well they answered, what they got right (strengths), and what key technical details they missed (improvements).
 `;
 
-    const response = await ai.models.generateContent({
-      model: "gemini-3.5-flash-lite",
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: evaluationSchema,
-        temperature: 0.2,
-      },
-    });
+    const evaluation = await generateStructuredJson<EvaluationResponse>(
+      prompt,
+      evaluationSchema
+    );
 
-    if (!response.text) {
-      throw new Error("Empty evaluation response from Gemini.");
-    }
-
-    return NextResponse.json(JSON.parse(response.text), { status: 200 });
+    return NextResponse.json(evaluation, { status: 200 });
   } catch (error: unknown) {
     console.error("Evaluation Error:", error);
-    return NextResponse.json(
-      { error: "පිළිතුර ඇගයීමේදී දෝෂයක් ඇති විය." },
-      { status: 500 }
+    const { error: message, status } = formatGeminiApiErrorResponse(
+      error,
+      "Failed to evaluate your answer."
     );
+    return NextResponse.json({ error: message }, { status });
   }
 }
